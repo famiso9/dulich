@@ -875,8 +875,11 @@ details>summary{cursor:pointer}
 @media(max-width:900px){.map-layout aside{order:2}.map-layout .mapbig{height:62vh}}
 /* tên trang dài: cho xuống dòng, không đẩy menu */
 .logo span{line-height:1.15}
-@media(max-width:1280px){.nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--bg);flex-direction:column;padding:10px 18px 18px;border-bottom:1px solid var(--line);box-shadow:var(--shadow)}.nav.open{display:flex}.nav a{padding:12px 14px}.menu-btn{display:inline-flex}}
+/* giữ menu hiện đầy đủ như cũ: tên trang dài thì cho xuống 2 dòng */
+@media(min-width:1101px){.logo span{max-width:11.5em;white-space:normal;font-size:17px}.nav a{padding:8px 9px}}
 @media(max-width:520px){.logo{font-size:16px;flex:1 1 auto}.logo span{white-space:normal}}
+/* nút Quay lại dưới thanh menu */
+.backbar{position:sticky;top:64px;z-index:900;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);padding:6px 0}
 </style>
 </head>
 <body>
@@ -1042,8 +1045,25 @@ function route() {
   var view = $('#view');
   if (APP.cleanup) { try { APP.cleanup(); } catch (e) {} APP.cleanup = null; }
   view.innerHTML = '';
+  /* nhớ các trang đã xem để nút Quay lại đưa về đúng trang trước */
+  if (APP.goingBack) APP.goingBack = false;
+  else if (APP.cur && APP.cur !== h) APP.hist.push(APP.cur);
+  APP.cur = h;
   fn(view, arg);
+  if (h !== 'trang-chu') {
+    var bar = document.createElement('div');
+    bar.className = 'backbar no-print';
+    bar.innerHTML = '<div class="wrap"><button type="button" class="btn-sm" aria-label="Quay lại trang trước">‹ Quay lại</button></div>';
+    view.insertBefore(bar, view.firstChild);
+    $('button', bar).onclick = goBack;
+  }
   window.scrollTo(0, 0);
+}
+APP.hist = [];
+function goBack() {
+  var prev = APP.hist.pop() || 'trang-chu';
+  APP.goingBack = true;
+  if (location.hash === '#' + prev) { route(); } else location.hash = prev;
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 
